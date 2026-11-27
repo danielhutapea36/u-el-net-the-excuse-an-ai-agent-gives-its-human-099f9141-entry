@@ -33,7 +33,8 @@ def build_line() -> str:
     a stray newline in it would silently break the entry format,
     so fail loudly instead of writing a malformed file. It must
     also be more than white space: the gate refuses a file that
-    is only white space.
+    is only white space. Control characters are refused too: one
+    could break how the judge displays the line.
     """
     line = _LINE
     if not line.strip():
@@ -42,6 +43,8 @@ def build_line() -> str:
         raise ValueError("line must not start or end with white space")
     if "\n" in line or "\r" in line:
         raise ValueError("line must be a single line")
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in line):
+        raise ValueError("line must not contain control characters")
     return line
 
 
